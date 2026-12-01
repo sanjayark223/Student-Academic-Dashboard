@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+/* style.css - Student Academic Dashboard styles */
 :root{--bg:#F3F5F1;--surface:#FFFFFF;--ink:#16241F;--mute:#5E6B65;--line:#DDE3DD;--brand:#1F4D3F;--onbrand:#F3F5F1;--hi:#F2C94C;--bad:#B3402F;--good:#2E7D5B;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101815;--surface:#18241F;--ink:#E9EEE9;--mute:#9AA8A0;--line:#2A3932;--brand:#7FC4A6;--onbrand:#10201A;--hi:#E8C14A;--bad:#E58572;--good:#6FCB9F;color-scheme:dark}}
@@ -75,13 +76,26 @@ main{padding-bottom:100px}
 <body>
 <div class="app">
 <nav aria-label="Main">
-<div class="logo">Maya Okafor<span>Year 2 · Computer Science</span></div>
+<div class="logo">Sanjay<span>Year 2 · Computer Science</span></div>
 <a href="#overview">Overview</a><a href="#courses">Courses</a><a href="#grades">Grades</a><a href="#schedule">Schedule</a><a href="#tasks">Tasks</a>
 <div class="who">Fall term · Week 12 of 15</div>
 </nav>
 <main id="view" tabindex="-1"></main>
 </div>
 <script>
+/* menu.js - navigation menu behaviour (load before app.js) */
+function setActiveMenu(route){
+  document.querySelectorAll("nav a").forEach(function(a){
+    a.removeAttribute("aria-current");
+    if(a.getAttribute("href")==="#"+route)a.setAttribute("aria-current","page");
+  });
+}
+/* Re-render the page whenever the menu changes the URL hash */
+window.addEventListener("hashchange",function(){
+  if(typeof render==="function"){render();window.scrollTo(0,0);}
+});
+
+/* app.js - data, page templates and rendering */
 var courses=[
 {n:"Calculus II",c:"MATH 201",g:88,l:"A-",cr:4,p:"Dr. Reyes",att:94,wk:[["Mon","09:00–10:30","Hall B2"],["Wed","09:00–10:30","Hall B2"],["Fri","11:00–12:00","Tutorial 4"]]},
 {n:"Data Structures",c:"CS 220",g:92,l:"A",cr:4,p:"Prof. Lindqvist",att:98,wk:[["Tue","10:00–11:30","Lab 3"],["Thu","10:00–11:30","Lab 3"]]},
@@ -110,7 +124,7 @@ xy.map(function(a,k){return'<circle cx="'+a[0]+'" cy="'+a[1]+'" r="5" fill="var(
 var pages={
 overview:function(){
 var up=tasks.filter(function(t){return!t.done}).sort(function(a,b){return a.d<b.d?-1:1}).slice(0,3);
-return'<h1>Good morning, Maya</h1><p class="sub">Monday, November 30 · three weeks to finals</p>'+
+return'<h1>Good morning, Sanjay</h1><p class="sub">Monday, November 30 · three weeks to finals</p>'+
 '<div class="panel"><h2>Up next</h2>'+up.map(function(t){return'<div class="row"><div class="grow"><b>'+esc(t.t)+'</b><br><small>'+t.c+'</small></div>'+dueTag(t)+'</div>'}).join("")+'<p style="margin:12px 0 0"><a href="#tasks">See all tasks</a></p></div>'+
 '<div class="grid"><div class="panel"><h2>GPA by term</h2>'+chart()+'</div>'+
 '<div class="panel"><h2>Attendance</h2>'+courses.map(function(c){return'<div style="margin-bottom:12px"><div class="row" style="padding:0 0 4px;border:0"><span class="grow">'+c.n+'</span><small>'+c.att+'%</small></div><div class="bar"><i style="width:'+c.att+'%"></i></div></div>'}).join("")+'</div></div>'+
@@ -136,7 +150,7 @@ return'<h1>Tasks</h1><p class="sub">'+n+' of '+tasks.length+' finished.</p><div 
 function render(){
 var r=(location.hash||"#overview").slice(1);if(!pages[r])r="overview";
 $("#view").innerHTML=pages[r]();
-document.querySelectorAll("nav a").forEach(function(a){a.removeAttribute("aria-current");if(a.getAttribute("href")==="#"+r)a.setAttribute("aria-current","page")});
+setActiveMenu(r);
 document.title=r[0].toUpperCase()+r.slice(1)+" · Student Academic Dashboard";
 if(r==="grades")document.querySelectorAll("select[data-i]").forEach(function(s){s.onchange=function(){var m=courses.map(function(c,i){var sel=document.querySelector('select[data-i="'+i+'"]');return{cr:c.cr,l:sel.value}});$("#wi").textContent=gpa(m).toFixed(2)}});
 if(r==="tasks"){
@@ -144,7 +158,6 @@ document.querySelectorAll("input[data-t]").forEach(function(c){c.onchange=functi
 document.querySelectorAll("button[data-f]").forEach(function(b){b.onclick=function(){filter=b.dataset.f;render()}});
 $("#add").onsubmit=function(e){e.preventDefault();tasks.push({t:$("#nt").value.trim(),c:$("#nc").value,d:$("#nd").value,done:false});filter="all";render()}}
 }
-window.addEventListener("hashchange",function(){render();window.scrollTo(0,0)});
 render();
 </script>
 </body>
